@@ -220,11 +220,15 @@ func rawConn(t *testing.T, env *Env, requestStr string) (int, []byte) {
 	}
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(15 * time.Second))
-	if _, err := io.WriteString(conn, requestStr); err != nil {
-		t.Fatalf("raw write: %v", err)
-	}
+	// A server enforcing size limits may answer 413 and close while the
+	// client is still writing the oversized body; the write can then fail
+	// with EPIPE/ECONNRESET even though the response is already readable.
+	_, writeErr := io.WriteString(conn, requestStr)
 	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
 	if err != nil {
+		if writeErr != nil {
+			t.Fatalf("raw write: %v; raw read response: %v", writeErr, err)
+		}
 		t.Fatalf("raw read response: %v", err)
 	}
 	defer resp.Body.Close()
