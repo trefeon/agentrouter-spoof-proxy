@@ -2,7 +2,7 @@
 # Go build, multi-stage with native cross-compile via TARGETOS and TARGETARCH
 # (no QEMU). Final image is 15 to 25 MB. HEALTHCHECK uses binary -healthcheck
 # flag because distroless has no shell or wget.
-FROM --platform=$BUILDPLATFORM golang:1.26 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27 AS build
 ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./

@@ -18,7 +18,7 @@
 #   -InstallDir     Install directory (default: ~\agentrouter-spoof-proxy)
 #
 # Proxy is a single static Go binary. Prebuilt binary is downloaded from
-# GitHub releases when available, otherwise built from source. Requires Go 1.26+.
+# GitHub releases when available, otherwise built from source. Requires Go 1.27+.
 
 param(
   [switch]$Docker,
@@ -35,7 +35,7 @@ $ErrorActionPreference = "Stop"
 $repo = "https://github.com/trefeon/agentrouter-spoof-proxy.git"
 $tarballUrl = "https://github.com/trefeon/agentrouter-spoof-proxy/archive/refs/heads/main.tar.gz"
 $releasesUrl = "https://github.com/trefeon/agentrouter-spoof-proxy/releases"
-$goMinVersion = "1.26"
+$goMinVersion = "1.27"
 $version = if ($env:AGENTROUTER_VERSION) { $env:AGENTROUTER_VERSION } else { "latest" }
 $method = ""
 
@@ -66,12 +66,12 @@ function Confirm-Step {
   return $false
 }
 
-# Go toolchain check, 1.26+ required for source builds
+# Go toolchain check, 1.27+ required for source builds
 function Test-Go {
   try {
     $goVer = (go version) -replace '.*go(\d+)\.(\d+).*', '$1.$2'
     $parts = $goVer -split '\.'
-    if ([int]$parts[0] -lt 1 -or ([int]$parts[0] -eq 1 -and [int]$parts[1] -lt 26)) {
+    if ([int]$parts[0] -lt 1 -or ([int]$parts[0] -eq 1 -and [int]$parts[1] -lt 27)) {
       Write-Warn "Go $goVer found. Go $goMinVersion+ is required to build from source."
       return $false
     }
@@ -210,7 +210,7 @@ if ($Help) {
   Write-Host ""
   Write-Host "The proxy is a single static Go binary. A prebuilt binary is downloaded from"
   Write-Host "GitHub releases when available; otherwise it is built from source, which"
-  Write-Host "requires Go 1.26+."
+  Write-Host "requires Go 1.27+."
   Write-Host "Environment: AGENTROUTER_VERSION (default: latest)"
   exit 0
 }

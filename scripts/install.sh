@@ -25,7 +25,7 @@ DEFAULT_INSTALL_DIR="$HOME/agentrouter-spoof-proxy"
 
 AGENTROUTER_VERSION="${AGENTROUTER_VERSION:-latest}"
 GO_MIN_MAJOR=1
-GO_MIN_MINOR=26
+GO_MIN_MINOR=27
 GO_MIN_VERSION="${GO_MIN_MAJOR}.${GO_MIN_MINOR}"
 
 DRY_RUN=false
@@ -54,7 +54,7 @@ Options:
 
 The proxy is a single static Go binary. A prebuilt binary is downloaded from
 GitHub releases when available; otherwise it is built from source, which
-requires Go 1.26+.
+requires Go 1.27+.
 
 Environment:
   AGENTROUTER_INSTALL_DIR=/path  Default install directory for curl | bash
@@ -200,7 +200,7 @@ download_prebuilt() {
   return 0
 }
 
-# Install Go 1.26+ from go.dev tarball. Preferred when the package manager
+# Install Go 1.27+ from go.dev tarball. Preferred when the package manager
 # version is old.
 install_go_tarball() {
   local arch url tmp
@@ -224,7 +224,7 @@ install_go_tarball() {
   return 0
 }
 
-# Ensure Go 1.26+ is available.
+# Ensure Go 1.27+ is available.
 ensure_go() {
   if command -v go >/dev/null 2>&1; then
     local ver major minor
@@ -244,7 +244,7 @@ ensure_go() {
   pm=$(detect_pm)
   case "$pm" in
     apt)
-      # apt golang-go may lag behind 1.26, prefer official tarball.
+      # apt golang-go may lag behind 1.27, prefer official tarball.
       if confirm "Install Go $GO_MIN_VERSION+ from the official tarball (go.dev)"; then
         install_go_tarball && return 0
       fi
