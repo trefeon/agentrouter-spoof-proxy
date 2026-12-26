@@ -27,6 +27,8 @@ AGENTROUTER_VERSION="${AGENTROUTER_VERSION:-latest}"
 GO_MIN_MAJOR=1
 GO_MIN_MINOR=27
 GO_MIN_VERSION="${GO_MIN_MAJOR}.${GO_MIN_MINOR}"
+# go.dev only serves full patch versions (go1.27.linux-amd64.tar.gz is 404).
+GO_DOWNLOAD_VERSION="${GO_DOWNLOAD_VERSION:-1.27.4}"
 
 DRY_RUN=false
 ASSUME_YES=false
@@ -59,6 +61,7 @@ requires Go 1.27+.
 Environment:
   AGENTROUTER_INSTALL_DIR=/path  Default install directory for curl | bash
   AGENTROUTER_VERSION=latest     Prebuilt release version to download (default: latest)
+  GO_DOWNLOAD_VERSION=1.27.4     Go tarball installed when Go is missing or old
 EOF
 }
 
@@ -205,8 +208,8 @@ download_prebuilt() {
 install_go_tarball() {
   local arch url tmp
   arch=$(detect_arch)
-  url="https://go.dev/dl/go${GO_MIN_VERSION}.linux-${arch}.tar.gz"
-  info "Downloading Go $GO_MIN_VERSION from go.dev: $url"
+  url="https://go.dev/dl/go${GO_DOWNLOAD_VERSION}.linux-${arch}.tar.gz"
+  info "Downloading Go $GO_DOWNLOAD_VERSION from go.dev: $url"
   if $DRY_RUN; then
     info "DRY-RUN: curl -fsSL '$url' -o /tmp/go.tar.gz && sudo tar -C /usr/local -xzf /tmp/go.tar.gz && export PATH=/usr/local/go/bin:\$PATH"
     return 0
@@ -220,7 +223,7 @@ install_go_tarball() {
   run sudo_cmd tar -C /usr/local -xzf "$tmp/go.tar.gz"
   rm -rf "$tmp"
   export PATH="/usr/local/go/bin:$PATH"
-  ok "Installed Go $GO_MIN_VERSION to /usr/local/go"
+  ok "Installed Go $GO_DOWNLOAD_VERSION to /usr/local/go"
   return 0
 }
 
