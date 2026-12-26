@@ -14,7 +14,7 @@ Edit `.env` only if you need to change the listen port or upstream. Defaults wor
 
 ## Prerequisites
 
-- Go 1.26 or newer (`go version`)
+- Go 1.27 or newer (`go version`)
 - Docker and Compose if you run the container build
 - `golangci-lint` only if you run `make check`
 
@@ -49,7 +49,7 @@ systemctl status agentrouter-proxy
 ## Test
 
 ```bash
-go test ./...          # all tests, about 257 across 9 packages
+go test ./...          # all tests, 267 test funcs across 10 test packages
 go test ./internal/... # unit only
 go test ./e2e/         # E2E with mock upstream
 go test -race ./...    # race detector, needs cgo toolchain

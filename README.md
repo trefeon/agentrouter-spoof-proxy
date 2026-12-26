@@ -42,7 +42,7 @@ Use `-Service` to register a Windows service, `-Docker` for Docker Desktop
 (`-PM2` is a deprecated alias).
 
 The installer downloads the prebuilt binary from GitHub Releases, or falls back
-to building from source (Go 1.26+). It auto-detects Docker/systemd and guides
+to building from source (Go 1.27+). It auto-detects Docker/systemd and guides
 you through the rest.
 
 ### Manual / Docker
@@ -67,7 +67,7 @@ curl http://localhost:8318/health
 ```
 
 ```json
-{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","staticModels":5,"availableModels":5,"activeStreams":0,"wafCookie":true,"circuitOpen":false,"consecutiveFails":0,"modelHealth":[]}
+{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","staticModels":6,"availableModels":6,"activeStreams":0,"wafCookie":true,"circuitOpen":false,"consecutiveFails":0,"modelHealth":[]}
 ```
 
 Wait 5 seconds if `wafCookie: false`. WAF warmup runs at startup.
@@ -275,23 +275,23 @@ cmd/proxy/main.go: thin entry, config validation, signal shutdown, -healthcheck 
 ├── internal/proxy: handler (retry loop), SSE pump, pure helpers (think-strip, frame parser)
 ├── internal/server: routing, schedulers, graceful shutdown
 ├── testutil/mockupstream: scripted mock upstream for tests
-└── e2e: 81 tests (74 proxy + 7 issue-regression, all passing)
+└── e2e: 82 tests (75 proxy + 7 issue-regression, all passing)
 ```
 
 ---
 
 ## Building & Testing
 
-> Runtime is zero-dependency. Dev tooling: Go 1.26+, golangci-lint (optional).
+> Runtime is zero-dependency. Dev tooling: Go 1.27+, golangci-lint (optional).
 
 ```bash
-# Everything (257 test funcs: 176 unit + 81 E2E, all packages)
+# Everything (267 test funcs: 185 unit + 82 E2E, all packages)
 go test ./...
 
 # Fast unit tests (pure core + pump + handler)
 go test ./internal/...
 
-# E2E: in-process proxy + mock upstream (81 tests)
+# E2E: in-process proxy + mock upstream (82 tests)
 go test ./e2e/
 
 # Issue-verification regression tests (7 tests)

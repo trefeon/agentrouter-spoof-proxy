@@ -16,7 +16,7 @@ iwr -useb https://raw.githubusercontent.com/trefeon/agentrouter-spoof-proxy/main
 
 The script auto-detects Docker/systemd and guides you through setup. It downloads
 the prebuilt Go binary from GitHub Releases, or falls back to building from
-source (Go 1.26+).
+source (Go 1.27+).
 
 ---
 
@@ -40,7 +40,7 @@ go build -trimpath -ldflags="-s -w" -o dist/proxy ./cmd/proxy   # then ./dist/pr
 curl http://localhost:8318/health
 ```
 
-Expected: `{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","staticModels":5,"availableModels":5,"activeStreams":0,"wafCookie":true,"circuitOpen":false,"consecutiveFails":0,"modelHealth":[]}`
+Expected: `{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","staticModels":6,"availableModels":6,"activeStreams":0,"wafCookie":true,"circuitOpen":false,"consecutiveFails":0,"modelHealth":[]}`
 
 ---
 
@@ -61,7 +61,7 @@ Expected: `{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","s
 | File | Purpose |
 |------|---------|
 | `cmd/proxy/main.go` | Thin entry: config validation, signal shutdown, `-healthcheck` flag |
-| `internal/config/config.go` | Env config (caarlos0/env, 25 vars) + `Validate()` startup checks |
+| `internal/config/config.go` | Env config (caarlos0/env, 30 vars) + `Validate()` startup checks |
 | `internal/proxy/handler.go` | Request handler: body limits (413/408), retry loop (invariant semantics documented), WAF/5xx/transport retries, SSE detection |
 | `internal/proxy/sse.go` | SSE streaming pump: single-writer goroutines, keepalive, idle/stall watchdogs, format-aware EOM |
 | `internal/proxy/thinkstrip.go` | Byte-level `<think>` stripping (pure, split-chunk + UTF-8 safe) |
@@ -74,8 +74,8 @@ Expected: `{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","s
 | `internal/models/stats.go` | Model success metrics (mutex-guarded) |
 | `internal/resilience/breaker.go` | Circuit breaker (atomics, final-5xx accounting) |
 | `internal/server/server.go` | Routing (ServeMux), auth, warmup/discovery/probe schedulers, graceful shutdown |
-| `testutil/mockupstream/mockupstream.go` | Scripted mock upstream (24 scenarios) for tests |
-| `e2e/proxy_e2e_test.go` | 81 E2E tests (in-process proxy + mock upstream) |
+| `testutil/mockupstream/mockupstream.go` | Scripted mock upstream (28 scenarios) for tests |
+| `e2e/proxy_e2e_test.go` | 75 E2E tests (in-process proxy + mock upstream); 7 more in `verify_test.go` |
 | `internal/logstore/logstore.go` | Ring-buffer request/error log store |
 | `internal/checkin/manager.go` | Auto check-in command runner and scheduler |
 | `internal/dashboard/dashboard.go` | Embedded admin web UI (HTML+CSS+JS) |
@@ -92,7 +92,7 @@ Expected: `{"ok":true,"upstream":"agentrouter.org:443","modelSource":"static","s
 ```bash
 go build ./...            # compile check
 go vet ./...              # static analysis
-go test ./...             # all tests (~257 across 9 packages)
+go test ./...             # all tests (267 test funcs across 10 test packages)
 go test ./e2e/            # E2E only
 go test -race ./...       # race detector (needs cgo toolchain)
 gofmt -l .                # formatting check
@@ -111,4 +111,4 @@ make cross                # cross-compile matrix → dist/
 | Docker: 9Router can't reach proxy | `docker network connect 9router-net agentrouter-proxy` |
 | Windows: 9Router can't reach proxy | Use `host.docker.internal` in Base URL |
 | SSE streams cut mid-answer | Check logs for `SLOW STREAM`/`IDLE TIMEOUT`, raise `SSE_CHUNK_TIMEOUT_MS`/`SSE_IDLE_TIMEOUT_MS` |
-| Installer falls back to source build | No GitHub release published yet. Publish one, or install Go 1.26+ |
+| Installer falls back to source build | No GitHub release published yet. Publish one, or install Go 1.27+ |

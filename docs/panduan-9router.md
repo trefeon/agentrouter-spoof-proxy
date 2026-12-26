@@ -51,7 +51,7 @@ Kalau proxy ditaruh di belakang 9Router, kamu dapat:
 | Komponen | Minimal |
 |----------|---------|
 | Docker | `docker --version` |
-| Go 1.26+ (cuma kalau build dari source) | `go version` |
+| Go 1.27+ (cuma kalau build dari source) | `go version` |
 | 9Router | Sudah terinstall dan berjalan |
 | API Key | Dari akun agentrouter.org |
 
@@ -125,8 +125,8 @@ Hasil yang diharapkan:
   "ok": true,
   "upstream": "agentrouter.org:443",
   "modelSource": "static",
-  "staticModels": 5,
-  "availableModels": 5,
+  "staticModels": 6,
+  "availableModels": 6,
   "activeStreams": 0,
   "wafCookie": true,
   "circuitOpen": false,
