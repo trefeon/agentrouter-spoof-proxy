@@ -95,6 +95,12 @@ func (h *Handler) ServeProxy(w http.ResponseWriter, r *http.Request) {
 
 	// Early Content-Length check: reject before buffering any bytes.
 	if r.ContentLength > MaxBodySize {
+		// Arm the upload deadline before rejecting: rejectBody drains up to
+		// 1MiB of the unread body, and without a deadline a client that
+		// declares an oversized body and stalls would pin the handler
+		// forever (the http.Server sets no ReadTimeout). rejectBody clears
+		// the deadline once the body is handled.
+		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(h.Cfg.BodyUploadTimeout()))
 		h.Log.Info(fmt.Sprintf("%s %s -> REJECTED 413 (payload_too_large)", method, rawPath))
 		h.logEntry(logstore.Entry{Time: time.Now(), Level: logstore.LevelError, Path: rawPath, Format: string(streamFormat), Status: http.StatusRequestEntityTooLarge, Error: "payload_too_large"})
 		h.rejectBody(w, r, http.StatusRequestEntityTooLarge, "payload_too_large", "Request body exceeds 20MB limit", true)

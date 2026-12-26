@@ -1178,9 +1178,14 @@ func TestOversizedContentLength413(t *testing.T) {
 	env := newEnv(t, nil)
 	big := strings.Repeat("x", 21*1024*1024)
 	body := fmt.Sprintf(`{"model":"claude-opus-4-8","messages":[{"role":"user","content":%q}]}`, big)
-	req := fmt.Sprintf("POST /v1/messages HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n%s",
-		env.Addr, len(body), body)
-	status, respBody := rawConn(t, env, req)
+	head := fmt.Sprintf("POST /v1/messages HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n",
+		env.Addr, len(body))
+	// The proxy rejects on the Content-Length header alone and drains up to
+	// 1MiB of the unread body before closing. Write exactly that prefix: the
+	// server consumes every byte the client sends, so the close is a clean
+	// FIN and the 413 cannot be lost to an RST/EPIPE race caused by writing
+	// past the drain (which made this test flaky under -race).
+	status, respBody := rawConn(t, env, head+body[:1<<20])
 	if status != http.StatusRequestEntityTooLarge {
 		t.Fatalf("status = %d, want 413", status)
 	}
@@ -1196,14 +1201,54 @@ func TestOversizedContentLength413(t *testing.T) {
 	}
 }
 
+func TestStalledOversizedContentLengthClosesAfterUploadTimeout(t *testing.T) {
+	env := newEnv(t, func(c *config.Config) {
+		c.BodyUploadTimeoutMs = 800
+	})
+	head := fmt.Sprintf("POST /v1/messages HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nContent-Length: %d\r\n\r\n",
+		env.Addr, 21*1024*1024)
+	conn, err := net.Dial("tcp", env.Addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
+	if _, err := io.WriteString(conn, head+"xxxx"); err != nil {
+		t.Fatal(err)
+	}
+	// Stalled after a few body bytes: rejectBody's 1MiB drain must hit the
+	// upload deadline instead of pinning the handler goroutine forever.
+	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatalf("read response: %v", err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, want 413 (body %s)", resp.StatusCode, body)
+	}
+	// The handler must return and the server must close the connection shortly
+	// after the upload timeout; a leaked drain would block this read until the
+	// 10s deadline.
+	if _, err := conn.Read(make([]byte, 1)); err != io.EOF {
+		t.Fatalf("connection after 413: err = %v, want EOF", err)
+	}
+}
+
 func TestOversizedChunked413(t *testing.T) {
 	env := newEnv(t, nil)
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("POST /v1/messages HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n", env.Addr))
 	chunk := strings.Repeat("z", 2*1024*1024)
-	for i := 0; i < 12; i++ {
+	for i := 0; i < 10; i++ {
 		fmt.Fprintf(&sb, "%x\r\n%s\r\n", len(chunk), chunk)
 	}
+	// One tiny extra chunk pushes the decoded body just past the 20MB limit
+	// (20MiB + 16 bytes). Everything sent is consumed by readBody's limit+1
+	// read and rejectBody's 1MiB drain, then the terminating chunk ends the
+	// body cleanly - no bytes are written after the server closes.
+	extra := strings.Repeat("e", 16)
+	fmt.Fprintf(&sb, "%x\r\n%s\r\n", len(extra), extra)
 	sb.WriteString("0\r\n\r\n")
 	status, _ := rawConn(t, env, sb.String())
 	if status != http.StatusRequestEntityTooLarge {
