@@ -49,7 +49,7 @@ systemctl status agentrouter-proxy
 ## Test
 
 ```bash
-go test ./...          # all tests, 267 test funcs across 10 test packages
+go test ./...          # all tests, 268 test funcs across 10 test packages
 go test ./internal/... # unit only
 go test ./e2e/         # E2E with mock upstream
 go test -race ./...    # race detector, needs cgo toolchain

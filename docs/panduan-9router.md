@@ -90,7 +90,7 @@ Installer akan download binary siap pakai dari GitHub Releases (atau build dari 
 git clone https://github.com/trefeon/agentrouter-spoof-proxy.git
 cd agentrouter-spoof-proxy
 cp .env.example .env
-go build -trimpath -ldflags="-s -w" -o /usr/local/bin/agentrouter-proxy ./cmd/proxy   # butuh Go 1.26+
+go build -trimpath -ldflags="-s -w" -o /usr/local/bin/agentrouter-proxy ./cmd/proxy   # butuh Go 1.27+
 cp deploy/agentrouter-proxy.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now agentrouter-proxy
 ```

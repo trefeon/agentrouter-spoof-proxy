@@ -275,7 +275,7 @@ cmd/proxy/main.go: thin entry, config validation, signal shutdown, -healthcheck 
 ├── internal/proxy: handler (retry loop), SSE pump, pure helpers (think-strip, frame parser)
 ├── internal/server: routing, schedulers, graceful shutdown
 ├── testutil/mockupstream: scripted mock upstream for tests
-└── e2e: 82 tests (75 proxy + 7 issue-regression, all passing)
+└── e2e: 83 tests (76 proxy + 7 issue-regression, all passing)
 ```
 
 ---
@@ -285,13 +285,13 @@ cmd/proxy/main.go: thin entry, config validation, signal shutdown, -healthcheck 
 > Runtime is zero-dependency. Dev tooling: Go 1.27+, golangci-lint (optional).
 
 ```bash
-# Everything (267 test funcs: 185 unit + 82 E2E, all packages)
+# Everything (268 test funcs: 185 unit + 83 E2E, all packages)
 go test ./...
 
 # Fast unit tests (pure core + pump + handler)
 go test ./internal/...
 
-# E2E: in-process proxy + mock upstream (82 tests)
+# E2E: in-process proxy + mock upstream (83 tests)
 go test ./e2e/
 
 # Issue-verification regression tests (7 tests)
