@@ -30,7 +30,10 @@ services:
       - RETRY_DELAY_MS=${RETRY_DELAY_MS:-1000}
       - AR_API_KEY=${AR_API_KEY:-}
       - DISCOVERY_INTERVAL_MS=${DISCOVERY_INTERVAL_MS:-600000}
-      - INJECT_SYSTEM_PROMPT=${INJECT_SYSTEM_PROMPT:-}
+      # Pass through only when set in the host env; .env values already flow
+      # via env_file. Never default this to empty, or the built-in default
+      # persona in config.Load is silently disabled.
+      - INJECT_SYSTEM_PROMPT
       - SSE_IDLE_TIMEOUT_MS=${SSE_IDLE_TIMEOUT_MS:-600000}
       - SSE_CHUNK_TIMEOUT_MS=${SSE_CHUNK_TIMEOUT_MS:-30000}
       - RESPONSE_TIMEOUT_MS=${RESPONSE_TIMEOUT_MS:-30000}
